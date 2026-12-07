@@ -73,6 +73,8 @@ Shows how many seconds each node of the prompt took. The profiler installs when 
 - optional `after` input — wire the last node of your graph into it so the report always runs last (the value itself is ignored);
 - `report` output (STRING) — can feed any text node.
 
+Behaviour: the table inside the node is cleared when a run starts, and when the prompt finishes the server pushes the finished result so the node shows it by itself — even if it executed before the rest of the graph. Nothing carries over between runs.
+
 ## Local settings (not in the repository)
 
 Local files are created next to the nodes (templates — `*.example`):

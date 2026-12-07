@@ -27,6 +27,7 @@ DEFAULT_MIN_SECONDS = 1.0
 
 _RUNS: dict[str, list[dict]] = {}
 _LAST: dict = {"prompt_id": None, "rows": []}
+_CURRENT: dict = {"prompt_id": None}
 
 
 def _record(prompt_id, node_id, class_type, seconds, cached, real_id=None, display_id=None):
@@ -46,7 +47,7 @@ def _record(prompt_id, node_id, class_type, seconds, cached, real_id=None, displ
 
 def _table(rows, top_n=0, min_seconds=DEFAULT_MIN_SECONDS):
     if not rows:
-        return "(no timings recorded yet)"
+        return "(no timings yet for this run)"
     hidden = [r for r in rows if r["seconds"] < min_seconds]
     visible = [r for r in rows if r["seconds"] >= min_seconds]
     if not visible:
@@ -75,6 +76,13 @@ def _finish(prompt_id):
     print("\n[VSL TimeReport] per-node execution time\n" + table + "\n", flush=True)
     _LAST["prompt_id"] = str(prompt_id)
     _LAST["rows"] = list(rows)
+    try:
+        from server import PromptServer
+        # Push the finished run to the open canvases: the node shows the final table
+        # even when it executed before the rest of the graph.
+        PromptServer.instance.send_sync("vsl.time_report", {"prompt_id": str(prompt_id), "rows": rows})
+    except Exception as e:
+        print(f"[VSL TimeReport] could not push the report: {e}", flush=True)
     try:
         out_dir = folder_paths.get_output_directory() if folder_paths else os.getcwd()
         with open(os.path.join(out_dir, "node_times.json"), "w", encoding="utf-8") as f:
@@ -134,6 +142,9 @@ def _install_prompt_patch():
 
     @functools.wraps(orig)
     def wrapped(self, prompt, prompt_id, extra_data={}, execute_outputs=[]):
+        # A new prompt starts with a clean slate: no rows from earlier runs survive it.
+        _CURRENT["prompt_id"] = str(prompt_id)
+        _RUNS[str(prompt_id)] = []
         try:
             return orig(self, prompt, prompt_id, extra_data, execute_outputs)
         finally:
@@ -177,9 +188,12 @@ class VSLTimeReport:
         return float("nan")
 
     def report(self, min_seconds=DEFAULT_MIN_SECONDS, top_n=0, show_last_run=False, **kwargs):
-        rows = _LAST["rows"] if show_last_run else (_RUNS.get(_LAST.get("prompt_id") or "") or [])
-        if not rows and not show_last_run:
-            rows = max(_RUNS.values(), key=len) if _RUNS else []
+        # Only this run's rows: nothing from earlier prompts leaks in, so a node that
+        # runs before the others reports an empty table instead of stale numbers.
+        if show_last_run:
+            rows = _LAST["rows"]
+        else:
+            rows = _RUNS.get(_CURRENT.get("prompt_id") or "") or []
         table = _table(rows, top_n, min_seconds)
         print("\n[VSL TimeReport] report\n" + table + "\n", flush=True)
         return {"ui": {"text": [table]}, "result": (table,)}
