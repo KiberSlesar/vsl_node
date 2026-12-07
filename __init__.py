@@ -60,6 +60,7 @@ from .vsl_seed import VSLSeed
 from .vsl_minmax_size import VSLMinMaxSize
 from .vsl_model_loader import VSLModelLoader
 from .vsl_style_selector import VSLStyleSelector
+from .vsl_time_report import VSLTimeReport
 
 NODE_CLASS_MAPPINGS = {
     "vsl_text_concentrate": VSLTextConcentrate,
@@ -72,6 +73,7 @@ NODE_CLASS_MAPPINGS = {
     "vsl_minmax_size": VSLMinMaxSize,
     "vsl_model_loader": VSLModelLoader,
     "vsl_Style_Selector": VSLStyleSelector,
+    "vsl_time_report": VSLTimeReport,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
@@ -85,6 +87,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "vsl_minmax_size": "VSL Min/Max Size",
     "vsl_model_loader": "VSL Model Loader (Presets)",
     "vsl_Style_Selector": "vsl_Style_Selector",
+    "vsl_time_report": "VSL_TimeReport",
 }
 
 WEB_DIRECTORY = "./web"

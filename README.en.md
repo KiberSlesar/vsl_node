@@ -64,6 +64,15 @@ Loads a diffusion model and outputs its saved generation settings along with it:
 ### VSL Any Reroute
 A universal "pass-through" for any data type: accepts and returns any connected signal, helping to route links neatly across the canvas.
 
+### VSL_TimeReport
+Shows how many seconds each node of the prompt took. The profiler installs when the pack is imported: it wraps `execution.execute`, so it covers top-level nodes and nodes inside subgraphs (marked `(sub)`). The table is shown inside the node, echoed to the ComfyUI console, and the full run without any threshold is written to `output/node_times.json`.
+
+- `min_seconds` — hide nodes faster than the threshold (default `1.0` s);
+- `top_n` — cap the number of rows (`0` = all);
+- `show_last_run` — report the previous finished prompt instead of the current one;
+- optional `after` input — wire the last node of your graph into it so the report always runs last (the value itself is ignored);
+- `report` output (STRING) — can feed any text node.
+
 ## Local settings (not in the repository)
 
 Local files are created next to the nodes (templates — `*.example`):
