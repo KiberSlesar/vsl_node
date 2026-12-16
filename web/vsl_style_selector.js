@@ -73,7 +73,11 @@ app.registerExtension({
     if (!Number.isFinite(columns)) columns = 4;
     columns = Math.min(8, Math.max(2, columns));
     const grid = document.createElement("div");
-    grid.style.cssText = "display:grid;gap:5px;flex:1 1 auto;min-height:0;height:0;overflow-y:auto;overflow-x:hidden;align-content:start";
+    grid.style.cssText = "display:grid;gap:5px;flex:0 0 auto;overflow-y:auto;overflow-x:hidden;align-content:start";
+    const fitGridHeight = () => {
+      const used = topRow.offsetHeight + label.offsetHeight + 12;
+      grid.style.height = Math.max(120, START_H - used) + "px";
+    };
     const applyZoom = () => {
       grid.style.gridTemplateColumns = `repeat(${columns},minmax(0,1fr))`;
       try { localStorage.setItem("vsl_style_zoom", String(columns)); } catch (e) { /* ignore */ }
@@ -94,6 +98,7 @@ app.registerExtension({
     box.style.position = "relative";
     box.append(topRow, grid, label, overlay);
     const widget = node.addDOMWidget("clio_gallery", "div", box, { serialize: false, getValue: () => "", setValue: () => {} });
+    requestAnimationFrame(fitGridHeight);
     widget.computeSize = (width) => [width || 360, START_H];
     if (!node.size || node.size[1] < START_H + 40) node.setSize?.([node.size?.[0] || 360, START_H + 40]);
     let data, selectedCategory = "";
