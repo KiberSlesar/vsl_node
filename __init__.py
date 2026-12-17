@@ -54,6 +54,7 @@ async def vsl_style_favorites_toggle(request):
 from .vsl_prompt_helper import VSLPromptHelper
 from .vsl_any_reroute import VSLAnyReroute
 from .vsl_image_size import VSLImageSize
+from .vsl_load_image import VSLLoadImage
 from .vsl_image_resize import VSLImageResize
 from .vsl_image_compare import VSLImageCompare
 from .vsl_seed import VSLSeed
@@ -67,6 +68,7 @@ NODE_CLASS_MAPPINGS = {
     "vsl_prompt_helper": VSLPromptHelper,
     "vsl_any_reroute": VSLAnyReroute,
     "vsl_image_size": VSLImageSize,
+    "vsl_load_image": VSLLoadImage,
     "vsl_image_resize": VSLImageResize,
     "vsl_image_compare": VSLImageCompare,
     "vsl_seed": VSLSeed,
@@ -81,6 +83,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "vsl_prompt_helper": "VSL Prompt Helper",
     "vsl_any_reroute": "VSL Any Reroute",
     "vsl_image_size": "VSL Image Size",
+    "vsl_load_image": "VSL Load Image (filename)",
     "vsl_image_resize": "VSL Image Resize",
     "vsl_image_compare": "vsl_image_compare",
     "vsl_seed": "vsl_seed",
